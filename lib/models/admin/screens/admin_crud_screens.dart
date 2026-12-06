@@ -2195,7 +2195,9 @@ Future<void> _petDialog(
                 TextFormField(
                   controller: n,
                   decoration: const InputDecoration(labelText: 'Nombre'),
-                  validator: (v) => AdminValidators.words(v, 'El nombre'),
+                  validator: (v) =>
+                      AdminValidators.required(v, 'El nombre') ??
+                      AdminValidators.words(v, 'El nombre'),
                 ),
                 TextFormField(
                   controller: sp,

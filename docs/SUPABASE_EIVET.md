@@ -20,11 +20,8 @@ Ejecuta los scripts SQL desde el editor SQL de Supabase en este orden:
 6. `supabase/10_CLIENTES_EN_PANEL.sql`
 7. `supabase/12_MASCOTAS_TITULAR_SOLO_PERSONAL.sql`
 8. `supabase/13_CITAS_RLS_PROPIETARIOS.sql`
-9. supabase/15_UNIFICAR_CONSULTAS_HISTORIAL.sql
 
 `supabase/04_DATOS_EJEMPLO_CUIDADOS.sql` es opcional y requiere un usuario y una mascota existentes. Las tablas esperadas son `clientes`, `mascotas`, `servicios`, `citas`, `vacunas`, `historiales_clinicos`, `notificaciones`, `perfiles`, `propietarios`, `consultas` y `tratamientos`. `perfiles` almacena el nombre, correo y rol del personal; las contraseñas permanecen en Supabase Auth.
-
-El portal y la app comparten public.historiales_clinicos para las consultas. El portal escribe allí y marca el registro autorizado; la app muestra únicamente entradas autorizadas ligadas a mascotas cuyo cliente_id coincide con el UID autenticado. La migración 15_UNIFICAR_CONSULTAS_HISTORIAL.sql copia las filas antiguas de public.consultas, configura las políticas del expediente y conserva sincronización temporal de instancias antiguas del portal. La tabla consultas se conserva por compatibilidad con relaciones existentes. Ejecuta la migración en Supabase después de revisar que 05_ADMIN_WEB_SCHEMA_RLS.sql y 01_SCHEMA_RLS.sql estén aplicados.
 
 ## Clientes y propietarios
 

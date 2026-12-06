@@ -116,8 +116,6 @@ class SupabaseAdminRepository implements AdminRepository {
         .toList();
   }
 
-  Future<void> _save(String t, String? id, Map<String, dynamic> m) =>
-      id == null ? _db.from(t).insert(m) : _db.from(t).update(m).eq('id', id);
   @override
   Future<List<Owner>> owners() async {
     final manual = await _list('propietarios', Owner.fromMap);
@@ -185,6 +183,7 @@ class SupabaseAdminRepository implements AdminRepository {
           .single();
     }
   }
+
   @override
   Future<void> deleteOwner(String id) =>
       _db.from('propietarios').delete().eq('id', id);
@@ -221,8 +220,7 @@ class SupabaseAdminRepository implements AdminRepository {
   @override
   Future<void> deletePet(String id) =>
       _db.from('mascotas').delete().eq('id', id);
-  String _tableForRecordType(String type) =>
-      type == 'consultas' ? 'historiales_clinicos' : type;
+  String _tableForRecordType(String type) => type;
 
   @override
   Future<List<AdminRecord>> records(String t) => _list(
@@ -252,10 +250,6 @@ class SupabaseAdminRepository implements AdminRepository {
 
   @override
   Future<void> deleteRecord(String t, String id) async {
-    if (t == 'consultas') {
-      // Elimina también la fila legada; su trigger borra el historial copiado.
-      await _db.from('consultas').delete().eq('id', id);
-    }
     await _db.from(_tableForRecordType(t)).delete().eq('id', id);
   }
 }

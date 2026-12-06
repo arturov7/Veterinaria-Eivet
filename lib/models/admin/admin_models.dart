@@ -184,9 +184,7 @@ class AdminRecord {
         'fecha': date?.toIso8601String().split('T').first,
         'motivo': title,
         'diagnostico': detail,
-        'indicaciones': '',
-        // Las consultas guardadas por personal se publican en el historial móvil.
-        'autorizado': true,
+        'observaciones': '',
       });
     } else if (type == 'tratamientos') {
       map.addAll({

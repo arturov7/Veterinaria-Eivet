@@ -29,8 +29,7 @@ class AdminValidators {
   static String? personName(String? v, [String label = 'El nombre']) {
     final requiredError = required(v, label);
     if (requiredError != null) return requiredError;
-    if (!RegExp(r"^[\p{L}][\p{L} .'-]*$", unicode: true)
-        .hasMatch(v!.trim())) {
+    if (!RegExp(r"^[\p{L}][\p{L} .'-]*$", unicode: true).hasMatch(v!.trim())) {
       return '$label solo puede contener letras, espacios, apóstrofos o guiones.';
     }
     return null;
@@ -38,8 +37,13 @@ class AdminValidators {
 
   static String? words(String? v, [String label = 'Este campo']) {
     if (v == null || v.trim().isEmpty) return null;
-    if (RegExp(r'^\d+$').hasMatch(v.trim())) {
-      return '$label debe contener texto, no solo números.';
+    final value = v.trim();
+    if (!RegExp(
+          r'^[\p{L}\p{N}][\p{L}\p{N} .\x27-]*$',
+          unicode: true,
+        ).hasMatch(value) ||
+        !RegExp(r'\p{L}', unicode: true).hasMatch(value)) {
+      return '$label debe contener texto válido (letras, números, espacios o guiones).';
     }
     return null;
   }
