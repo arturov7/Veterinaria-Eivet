@@ -31,8 +31,6 @@ class Registro {
     if (fechaNacimiento != null)
       'Nacimiento: ${fechaNacimiento!.toIso8601String().split('T').first}',
   ].join('\n');
-  String get estado => 'Activo';
-
   factory Registro.fromJson(Map<String, dynamic> json) => Registro(
     id: json['id']?.toString(),
     clienteId: json['cliente_id']?.toString(),

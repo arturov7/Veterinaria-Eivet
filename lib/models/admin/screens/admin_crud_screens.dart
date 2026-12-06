@@ -300,11 +300,6 @@ class _PetDirectory extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              OutlinedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.file_download_outlined),
-                label: const Text('Exportar reporte'),
-              ),
               FilledButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.pets),
@@ -1486,42 +1481,6 @@ class _AppointmentsView extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Salas y Disponibilidad',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                const _AvailabilityRow(
-                                  room: 'Consultorio 1 (Oncología)',
-                                  doctor: 'Dr. Carlos Mendoza',
-                                  status: 'En consulta',
-                                  color: Color(0xffdc2626),
-                                ),
-                                const _AvailabilityRow(
-                                  room: 'Consultorio 2 (General)',
-                                  doctor: 'Dra. Andrea Silva',
-                                  status: 'Disponible',
-                                  color: AdminTheme.emerald,
-                                ),
-                                const _AvailabilityRow(
-                                  room: 'Quirófano Menor',
-                                  doctor: 'Preparación',
-                                  status: 'En espera',
-                                  color: Color(0xffc29b38),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -1531,58 +1490,6 @@ class _AppointmentsView extends StatelessWidget {
         ),
       );
     },
-  );
-}
-
-class _AvailabilityRow extends StatelessWidget {
-  const _AvailabilityRow({
-    required this.room,
-    required this.doctor,
-    required this.status,
-    required this.color,
-  });
-  final String room, doctor, status;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: const Color(0xffeff4ff),
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Row(
-      children: [
-        Icon(Icons.circle, size: 9, color: color),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                room,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                doctor,
-                style: const TextStyle(fontSize: 10, color: AdminTheme.muted),
-              ),
-            ],
-          ),
-        ),
-        Text(
-          status,
-          style: TextStyle(
-            color: color,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ),
   );
 }
 
@@ -2336,7 +2243,12 @@ Future<void> _recordDialog(
   bool saving = false;
   String? saveError;
   String pet = x?.petId ?? pets.first.id!,
-      status = x?.status ?? (type == 'citas' ? 'Pendiente' : 'Activo');
+      status = x?.status ??
+          (type == 'citas'
+              ? 'Pendiente'
+              : type == 'consultas'
+              ? ''
+              : 'Activo');
   await showDialog(
     context: c,
     builder: (d) => StatefulBuilder(
@@ -2397,12 +2309,6 @@ Future<void> _recordDialog(
                     const SizedBox(height: 4),
                     const Text(
                       'Aparecerá en Cuidados → Tratamientos. Para registrar una vacuna, usa la pestaña Vacunas.',
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (type == 'consultas') ...[
-                    const Text(
-                      'La consulta autorizada aparecerá en el historial de la app móvil de esa mascota.',
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2501,7 +2407,9 @@ Future<void> _recordDialog(
                     controller: de,
                     maxLines: type == 'vacunas' ? 4 : 3,
                     decoration: InputDecoration(
-                      labelText: type == 'vacunas'
+                      labelText: type == 'consultas'
+                          ? 'Diagnóstico'
+                          : type == 'vacunas'
                           ? 'Indicaciones y observaciones'
                           : 'Indicaciones / observaciones',
                       alignLabelWithHint: true,

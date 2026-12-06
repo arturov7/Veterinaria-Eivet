@@ -94,7 +94,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       const Color(0xffe9f8f1),
                     ),
                     _Metric(
-                      'Mascotas activas',
+                      'Mascotas registradas',
                       pets.length,
                       'Pacientes en ficha',
                       Icons.pets_outlined,
@@ -112,7 +112,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     _Metric(
                       'Consultas clínicas',
                       consultations.length,
-                      'Registros en historial',
+                      'Consultas registradas',
                       Icons.medical_information_outlined,
                       const Color(0xff078c5a),
                       const Color(0xffedf8f4),

@@ -33,18 +33,6 @@ class ApiRegistroRepository implements RegistroRepository {
         .toList(growable: false);
   }
 
-  @override
-  Future<void> create(Registro pet) =>
-      throw UnsupportedError('La API REST de clientes es de solo lectura.');
-
-  @override
-  Future<void> update(Registro pet) =>
-      throw UnsupportedError('La API REST de clientes es de solo lectura.');
-
-  @override
-  Future<void> delete(String id) =>
-      throw UnsupportedError('La API REST de clientes es de solo lectura.');
-
   Map<String, String> get _headers => const <String, String>{
     'Accept': 'application/json',
   };

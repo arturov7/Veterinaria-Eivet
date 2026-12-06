@@ -19,18 +19,4 @@ class DemoRegistroRepository implements RegistroRepository {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     return List<Registro>.unmodifiable(_items);
   }
-
-  @override
-  Future<void> create(Registro pet) async {
-    _items.add(Registro(id: DateTime.now().microsecondsSinceEpoch.toString(), titulo: pet.titulo, especie: pet.especie, raza: pet.raza, sexo: pet.sexo, fechaNacimiento: pet.fechaNacimiento, fotografiaUrl: pet.fotografiaUrl));
-  }
-
-  @override
-  Future<void> update(Registro pet) async {
-    final index = _items.indexWhere((item) => item.id == pet.id);
-    if (index >= 0) _items[index] = pet;
-  }
-
-  @override
-  Future<void> delete(String id) async => _items.removeWhere((item) => item.id == id);
 }

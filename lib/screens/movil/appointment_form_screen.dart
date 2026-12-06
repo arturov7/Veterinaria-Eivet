@@ -783,7 +783,7 @@ class _EmptyPets extends StatelessWidget {
         SizedBox(height: 8),
         Text('No hay mascotas registradas', style: TextStyle(fontWeight: FontWeight.w700)),
         SizedBox(height: 4),
-        Text('Registra una mascota antes de solicitar una cita.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xff718078), fontSize: 12)),
+        Text('Solicita al personal de EIVET que registre tu mascota para poder agendar una cita.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xff718078), fontSize: 12)),
       ],
     ),
   );

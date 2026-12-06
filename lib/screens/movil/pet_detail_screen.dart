@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/movil/appointment_request.dart';
 import '../../models/movil/registro.dart';
 import '../../repositories/movil/appointment_repository.dart';
 import '../../repositories/movil/pet_care_repository.dart';
@@ -336,31 +335,6 @@ class _PetHeader extends StatelessWidget {
                       height: 1.45,
                     ),
                   ),
-                const SizedBox(height: 9),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE4F6EC),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.circle, size: 8, color: Color(0xFF07966D)),
-                      SizedBox(width: 6),
-                      Text(
-                        'Activo',
-                        style: TextStyle(
-                          color: Color(0xFF176246),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
