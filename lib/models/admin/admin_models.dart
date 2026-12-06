@@ -73,7 +73,9 @@ class AdminPet {
       notes: m['observaciones']?.toString() ?? '',
       ownerName: o is Map
           ? o['nombre_completo']?.toString() ?? ''
-          : client is Map ? client['nombre']?.toString() ?? '' : '',
+          : client is Map
+          ? client['nombre']?.toString() ?? ''
+          : '',
     );
   }
   Map<String, dynamic> toMap() => {
@@ -88,9 +90,17 @@ class AdminPet {
     'color': color.trim(),
     'observaciones': notes.trim(),
   };
-  int get age => birthDate == null
-      ? 0
-      : DateTime.now().difference(birthDate!).inDays ~/ 365;
+  int get age =>
+      birthDate == null ? 0 : calculateAge(birthDate!, DateTime.now());
+}
+
+int calculateAge(DateTime birthDate, DateTime today) {
+  var years = today.year - birthDate.year;
+  if (today.month < birthDate.month ||
+      (today.month == birthDate.month && today.day < birthDate.day)) {
+    years--;
+  }
+  return years < 0 ? 0 : years;
 }
 
 class AdminRecord {
@@ -174,7 +184,9 @@ class AdminRecord {
         'fecha': date?.toIso8601String().split('T').first,
         'motivo': title,
         'diagnostico': detail,
-        'observaciones': '',
+        'indicaciones': '',
+        // Las consultas guardadas por personal se publican en el historial móvil.
+        'autorizado': true,
       });
     } else if (type == 'tratamientos') {
       map.addAll({
@@ -190,6 +202,7 @@ class AdminRecord {
         'fecha_aplicacion': appliedDate?.toIso8601String().split('T').first,
         'proxima_dosis': date?.toIso8601String().split('T').first,
         'observaciones': detail,
+        'estado': status,
       });
     }
     return map;

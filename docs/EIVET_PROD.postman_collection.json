@@ -469,7 +469,7 @@
           "name": "PROD-06 Consulta clínica ficticia",
           "request": {
             "method": "GET",
-            "url": "{{supabase_url}}/rest/v1/consultas?select=id,mascota_id,fecha,motivo,diagnostico&mascota_id=eq.{{mascota_clinica_id}}",
+            "url": "{{supabase_url}}/rest/v1/historiales_clinicos?select=id,mascota_id,fecha,motivo,diagnostico,autorizado&id=eq.{{consulta_clinica_id}}&mascota_id=eq.{{mascota_clinica_id}}&autorizado=eq.true",
             "header": [
               {
                 "key": "apikey",
@@ -481,12 +481,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token_veterinario}}",
+                  "value": "{{token_propietario_b}}",
                   "type": "string"
                 }
               ]
             },
-            "description": "Solo para una consulta ficticia previa; no consultar datos clínicos reales."
+            "description": "Lectura como propietario B de la consulta ficticia autorizada de su mascota. Debe devolver la fila con el mismo id y mascota_id; no consultar datos clínicos reales."
           }
         },
         {
@@ -596,7 +596,7 @@
           "name": "PREP-C1 Crear consulta clínica ficticia",
           "request": {
             "method": "POST",
-            "url": "{{supabase_url}}/rest/v1/consultas",
+            "url": "{{supabase_url}}/rest/v1/historiales_clinicos",
             "header": [
               {
                 "key": "apikey",
@@ -621,10 +621,10 @@
                 }
               ]
             },
-            "description": "Preparación para PROD-06. Solo con mascota B recién creada y ficticia, rol veterinario verificado y limpieza acordada. Código admin: saveRecord(consultas) inserta; política local personal_consultas permite personal. Despliegue por comprobar. Guarda consulta_clinica_id y mascota_clinica_id si crea una fila válida.",
+            "description": "Preparación para comprobar el historial desde la app y PROD-06. Solo con mascota B ficticia, rol veterinario verificado y limpieza prevista. Inserta directamente en historiales_clinicos, la tabla que consume la app. La política personal_historiales_clinicos permite al personal la escritura; despliegue por comprobar.",
             "body": {
               "mode": "raw",
-              "raw": "{\"mascota_id\":\"{{mascota_b_id}}\",\"motivo\":\"Consulta ficticia QA EIVET\",\"diagnostico\":\"Registro de prueba sin datos clínicos reales\",\"observaciones\":\"Prueba Postman EIVET; limpiar tras verificar\"}",
+              "raw": "{\"mascota_id\":\"{{mascota_b_id}}\",\"motivo\":\"Consulta ficticia QA EIVET\",\"diagnostico\":\"Registro de prueba sin datos clínicos reales\",\"observaciones\":\"Prueba Postman EIVET; limpiar tras verificar\",\"autorizado\":true}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -653,7 +653,7 @@
                   "if (pm.response.code !== 201 && pm.response.code !== 200) { console.warn(\"La consulta no se creó; no se guardaron IDs clínicos.\"); } else {",
                   "  const rows = pm.response.json();",
                   "  const pet = pm.environment.get(\"mascota_b_id\");",
-                  "  if (Array.isArray(rows) && rows.length === 1 && rows[0] && typeof rows[0].id === \"string\" && rows[0].mascota_id === pet && rows[0].motivo === \"Consulta ficticia QA EIVET\") {",
+                  "  if (Array.isArray(rows) && rows.length === 1 && rows[0] && typeof rows[0].id === \"string\" && rows[0].mascota_id === pet && rows[0].motivo === \"Consulta ficticia QA EIVET\" && rows[0].autorizado === true) {",
                   "    pm.environment.set(\"consulta_clinica_id\", rows[0].id);",
                   "    pm.environment.set(\"mascota_clinica_id\", pet);",
                   "    console.log(\"Consulta ficticia guardada. Ejecuta PROD-06 para verificarla.\");",
@@ -907,7 +907,7 @@
           "name": "PREP-C2 Limpiar consulta clínica ficticia",
           "request": {
             "method": "DELETE",
-            "url": "{{supabase_url}}/rest/v1/consultas?id=eq.{{consulta_clinica_id}}&mascota_id=eq.{{mascota_clinica_id}}&motivo=eq.Consulta%20ficticia%20QA%20EIVET",
+            "url": "{{supabase_url}}/rest/v1/historiales_clinicos?id=eq.{{consulta_clinica_id}}&mascota_id=eq.{{mascota_clinica_id}}&motivo=eq.Consulta%20ficticia%20QA%20EIVET",
             "header": [
               {
                 "key": "apikey",
@@ -928,7 +928,7 @@
                 }
               ]
             },
-            "description": "Limpieza opcional y explícita tras PROD-06. Solo eliminar la consulta creada por PREP-C1, tras comprobar que no tiene registros dependientes y que ambos IDs coinciden. Código admin: deleteRecord(consultas); política local personal_consultas permite personal. Verificar después con PROD-06."
+            "description": "Limpieza opcional y explícita tras PROD-06 y la verificación desde el APK. Elimina solo la fila clínica ficticia creada por PREP-C1, tras comprobar que no tiene dependencias y que ambos IDs coinciden. Verificar después en la app y Postman."
           },
           "event": [
             {

@@ -103,7 +103,10 @@ class _PetFormScreenState extends State<PetFormScreen> {
             ),
             validator: (value) => value == null || value.trim().isEmpty
                 ? 'Ingresa el nombre.'
-                : null,
+                : !RegExp(r"^[\p{L}\p{N}][\p{L}\p{N} .'-]*$", unicode: true)
+                        .hasMatch(value.trim())
+                    ? 'Usa letras, números, espacios, apóstrofos o guiones.'
+                    : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -112,11 +115,19 @@ class _PetFormScreenState extends State<PetFormScreen> {
               labelText: 'Especie',
               hintText: 'Perro, gato, etc.',
             ),
+            validator: (value) => value == null || value.trim().isEmpty ||
+                    !RegExp(r'^\d+$').hasMatch(value.trim())
+                ? null
+                : 'La especie debe contener texto.',
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _breed,
             decoration: const InputDecoration(labelText: 'Raza'),
+            validator: (value) => value == null || value.trim().isEmpty ||
+                    !RegExp(r'^\d+$').hasMatch(value.trim())
+                ? null
+                : 'La raza debe contener texto.',
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
@@ -148,6 +159,10 @@ class _PetFormScreenState extends State<PetFormScreen> {
               prefixIcon: Icon(Icons.image_outlined),
             ),
             keyboardType: TextInputType.url,
+            validator: (value) => value == null || value.trim().isEmpty ||
+                    Uri.tryParse(value.trim())?.hasScheme == true
+                ? null
+                : 'Ingresa una URL válida, por ejemplo https://sitio.com/foto.jpg.',
           ),
           const SizedBox(height: 26),
           FilledButton(

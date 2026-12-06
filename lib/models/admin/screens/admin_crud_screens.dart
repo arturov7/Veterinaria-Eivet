@@ -45,27 +45,31 @@ class _OwnerBodyState extends State<_OwnerBody> {
       rows: rows.map(
         (e) => DataRow(
           cells: [
-            DataCell(Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(e.name),
-                const SizedBox(width: 8),
-                Chip(label: Text(e.isClientAccount ? 'App móvil' : 'Manual')),
-              ],
-            )),
+            DataCell(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(e.name),
+                  const SizedBox(width: 8),
+                  Chip(label: Text(e.isClientAccount ? 'App móvil' : 'Manual')),
+                ],
+              ),
+            ),
             DataCell(Text(e.phone)),
             DataCell(Text(e.email)),
             DataCell(Text(e.address)),
-            DataCell(e.isClientAccount
-                ? const Tooltip(
-                    message: 'Esta cuenta se administra en Supabase Auth.',
-                    child: Icon(Icons.lock_outline),
-                  )
-                : _actions(
-                    c,
-                    () => _ownerDialog(c, a, e),
-                    () => _delete(c, a, e.id!, e.name),
-                  )),
+            DataCell(
+              e.isClientAccount
+                  ? const Tooltip(
+                      message: 'Esta cuenta se administra en Supabase Auth.',
+                      child: Icon(Icons.lock_outline),
+                    )
+                  : _actions(
+                      c,
+                      () => _ownerDialog(c, a, e),
+                      () => _delete(c, a, e.id!, e.name),
+                    ),
+            ),
           ],
         ),
       ),
@@ -310,36 +314,11 @@ class _PetDirectory extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            _PetMetric(
-              label: 'ACTIVOS EN TERAPIA',
-              value: '${items.length}',
-              icon: Icons.monitor_heart_outlined,
-              color: const Color(0xffd1fae5),
-            ),
-            _PetMetric(
-              label: 'MONITOREO ONCOLÓGICO',
-              value:
-                  '${items.where((e) => e.notes.toLowerCase().contains('onco')).length}',
-              icon: Icons.medical_services_outlined,
-              color: const Color(0xfffff0ca),
-            ),
-            _PetMetric(
-              label: 'VACUNACIÓN PENDIENTE',
-              value: '—',
-              icon: Icons.vaccines_outlined,
-              color: const Color(0xffffe4e4),
-            ),
-            _PetMetric(
-              label: 'PACIENTES REGISTRADOS',
-              value: '${items.length}',
-              icon: Icons.verified_outlined,
-              color: const Color(0xffe2ecff),
-            ),
-          ],
+        _PetMetric(
+          label: 'PACIENTES EN ESTA LISTA',
+          value: '${items.length}',
+          icon: Icons.pets_outlined,
+          color: const Color(0xffe2ecff),
         ),
         const SizedBox(height: 18),
         Card(
@@ -364,16 +343,6 @@ class _PetDirectory extends StatelessWidget {
                         color: AdminTheme.muted,
                         fontSize: 11,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    const _InfoBadge(
-                      text: 'Caninos y felinos',
-                      background: Color(0xffeff4ff),
-                    ),
-                    const SizedBox(width: 7),
-                    const _InfoBadge(
-                      text: 'Todos los estados',
-                      background: Color(0xffeff4ff),
                     ),
                   ],
                 ),
@@ -591,7 +560,7 @@ class _PetRow extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                '${pet.sex}\n${pet.age} años',
+                '${pet.sex.isEmpty ? '—' : pet.sex}\n${pet.birthDate == null ? 'Edad sin registrar' : '${pet.age} años'}',
                 style: const TextStyle(fontSize: 10, height: 1.6),
               ),
             ),
@@ -721,7 +690,10 @@ class _PetDetails extends StatelessWidget {
                       label: 'PESO ACTUAL',
                       value: '${p.weight ?? '—'} kg',
                     ),
-                    _PetFact(label: 'EDAD', value: '${p.age} años'),
+                    _PetFact(
+                      label: 'EDAD',
+                      value: p.birthDate == null ? '—' : '${p.age} años',
+                    ),
                     _PetFact(label: 'SEXO', value: p.sex.isEmpty ? '—' : p.sex),
                   ],
                 ),
@@ -1906,7 +1878,9 @@ class _Scaffold extends StatelessWidget {
             onPressed: onAdd,
             icon: const Icon(Icons.add),
             label: Text(
-              type == 'propietarios' ? 'Crear cuenta de propietario' : 'Nuevo registro',
+              type == 'propietarios'
+                  ? 'Crear cuenta de propietario'
+                  : 'Nuevo registro',
             ),
           ),
         ),
@@ -2014,94 +1988,139 @@ Future<void> _ownerDialog(
     context: c,
     builder: (d) => StatefulBuilder(
       builder: (d, set) => AlertDialog(
-      title: Text(x == null ? 'Crear cuenta de propietario' : 'Editar propietario manual'),
-      content: SingleChildScrollView(
-        child: Form(
-          key: f,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: n,
-                decoration: const InputDecoration(labelText: 'Nombre completo'),
-                validator: (v) => AdminValidators.required(v, 'El nombre'),
-              ),
-              if (x != null)
+        title: Text(
+          x == null
+              ? 'Crear cuenta de propietario'
+              : 'Editar propietario manual',
+        ),
+        content: SingleChildScrollView(
+          child: Form(
+            key: f,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 TextFormField(
-                  controller: ci,
-                  decoration: const InputDecoration(labelText: 'CI'),
+                  controller: n,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre completo',
+                  ),
+                  validator: (v) => AdminValidators.personName(v),
                 ),
-              TextFormField(
-                controller: p,
-                decoration: const InputDecoration(labelText: 'Teléfono'),
-              ),
-              TextFormField(
-                controller: e,
-                decoration: const InputDecoration(labelText: 'Correo'),
-                keyboardType: TextInputType.emailAddress,
-                validator: (v) => x == null && (v == null || v.trim().isEmpty)
-                    ? 'Ingresa el correo de acceso'
-                    : v == null || v.trim().isEmpty ? null : AdminValidators.email(v),
-              ),
-              TextFormField(
-                controller: ad,
-                decoration: const InputDecoration(labelText: 'Dirección'),
-              ),
-              if (x == null) ...[
+                if (x != null)
+                  TextFormField(
+                    controller: ci,
+                    decoration: const InputDecoration(labelText: 'CI'),
+                    validator: (v) =>
+                        v == null ||
+                            v.trim().isEmpty ||
+                            RegExp(r'^[a-zA-Z0-9-]+$').hasMatch(v.trim())
+                        ? null
+                        : 'El CI solo puede contener letras, números y guiones.',
+                  ),
                 TextFormField(
-                  controller: password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Contraseña de acceso móvil'),
-                  validator: (v) => v == null || v.length < 8
-                      ? 'Usa al menos 8 caracteres'
-                      : null,
+                  controller: p,
+                  decoration: const InputDecoration(labelText: 'Teléfono'),
+                  keyboardType: TextInputType.phone,
+                  validator: AdminValidators.phone,
                 ),
-                const SizedBox(height: 12),
-                const Text('Esta cuenta podrá iniciar sesión en la app móvil, consultar las mascotas registradas por el personal y solicitar citas.'),
+                TextFormField(
+                  controller: e,
+                  decoration: const InputDecoration(labelText: 'Correo'),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) => x == null && (v == null || v.trim().isEmpty)
+                      ? 'Ingresa el correo de acceso'
+                      : v == null || v.trim().isEmpty
+                      ? null
+                      : AdminValidators.email(v),
+                ),
+                TextFormField(
+                  controller: ad,
+                  decoration: const InputDecoration(labelText: 'Dirección'),
+                ),
+                if (x == null) ...[
+                  TextFormField(
+                    controller: password,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Contraseña de acceso móvil',
+                    ),
+                    validator: (v) => v == null || v.length < 8
+                        ? 'Usa al menos 8 caracteres'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Esta cuenta podrá iniciar sesión en la app móvil, consultar las mascotas registradas por el personal y solicitar citas.',
+                  ),
+                ],
+                if (saveError != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    saveError!,
+                    style: TextStyle(color: Theme.of(d).colorScheme.error),
+                  ),
+                ],
               ],
-              if (saveError != null) ...[
-                const SizedBox(height: 12),
-                Text(saveError!, style: TextStyle(color: Theme.of(d).colorScheme.error)),
-              ],
-            ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: saving
+                ? null
+                : () async {
+                    if (f.currentState!.validate()) {
+                      set(() {
+                        saving = true;
+                        saveError = null;
+                      });
+                      try {
+                        final owner = Owner(
+                          id: x?.id,
+                          name: n.text,
+                          ci: ci.text,
+                          phone: p.text,
+                          email: e.text,
+                          address: ad.text,
+                        );
+                        if (x == null) {
+                          await a.createClientAccount(owner, password.text);
+                        } else {
+                          await a.save(owner);
+                        }
+                        if (d.mounted) Navigator.pop(d);
+                        if (c.mounted) {
+                          ScaffoldMessenger.of(c).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                x == null
+                                    ? 'Cuenta de propietario creada.'
+                                    : 'Cambios del propietario guardados.',
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (error) {
+                        if (d.mounted) set(() => saveError = '$error');
+                      } finally {
+                        if (d.mounted) set(() => saving = false);
+                      }
+                    }
+                  },
+            child: Text(
+              saving
+                  ? 'Guardando...'
+                  : x == null
+                  ? 'Crear cuenta'
+                  : 'Guardar',
+            ),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(d),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: saving ? null : () async {
-            if (f.currentState!.validate()) {
-              set(() { saving = true; saveError = null; });
-              try {
-                final owner = Owner(
-                  id: x?.id,
-                  name: n.text,
-                  ci: ci.text,
-                  phone: p.text,
-                  email: e.text,
-                  address: ad.text,
-                );
-                if (x == null) {
-                  await a.createClientAccount(owner, password.text);
-                } else {
-                  await a.save(owner);
-                }
-                if (d.mounted) Navigator.pop(d);
-              } catch (error) {
-                if (d.mounted) set(() => saveError = '$error');
-              } finally {
-                if (d.mounted) set(() => saving = false);
-              }
-            }
-          },
-          child: Text(saving ? 'Guardando...' : x == null ? 'Crear cuenta' : 'Guardar'),
-        ),
-      ],
-    ),
     ),
   );
 }
@@ -2114,7 +2133,9 @@ Future<void> _petDialog(
 ]) async {
   if (owners.isEmpty && x == null) {
     ScaffoldMessenger.of(c).showSnackBar(
-      const SnackBar(content: Text('Registra primero un cliente o propietario.')),
+      const SnackBar(
+        content: Text('Registra primero un cliente o propietario.'),
+      ),
     );
     return;
   }
@@ -2124,6 +2145,7 @@ Future<void> _petDialog(
       br = TextEditingController(text: x?.breed),
       se = TextEditingController(text: x?.sex),
       w = TextEditingController(text: x?.weight?.toString());
+  DateTime? birthDate = x?.birthDate;
   String owner = x?.ownerId ?? owners.firstOrNull?.id ?? '';
   bool saving = false;
   String? saveError;
@@ -2153,40 +2175,72 @@ Future<void> _petDialog(
                   DropdownButtonFormField<String>(
                     initialValue: owner.isEmpty ? null : owner,
                     items: owners
-                        .map((o) => DropdownMenuItem(
-                              value: o.id!,
-                              child: Text('${o.name} · ${o.isClientAccount ? 'App móvil' : 'Manual'}${o.isClientAccount && o.email.isNotEmpty ? ' (${o.email})' : ''}'),
-                            ))
+                        .map(
+                          (o) => DropdownMenuItem(
+                            value: o.id!,
+                            child: Text(
+                              '${o.name} · ${o.isClientAccount ? 'App móvil' : 'Manual'}${o.isClientAccount && o.email.isNotEmpty ? ' (${o.email})' : ''}',
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => set(() => owner = v ?? ''),
-                    decoration: const InputDecoration(labelText: 'Cliente o propietario'),
-                    validator: (v) => v == null ? 'Selecciona un cliente o propietario' : null,
+                    decoration: const InputDecoration(
+                      labelText: 'Cliente o propietario',
+                    ),
+                    validator: (v) => v == null
+                        ? 'Selecciona un cliente o propietario'
+                        : null,
                   ),
                 TextFormField(
                   controller: n,
                   decoration: const InputDecoration(labelText: 'Nombre'),
-                  validator: (v) => AdminValidators.required(v, 'El nombre'),
+                  validator: (v) => AdminValidators.words(v, 'El nombre'),
                 ),
                 TextFormField(
                   controller: sp,
                   decoration: const InputDecoration(labelText: 'Especie'),
+                  validator: (v) => AdminValidators.words(v, 'La especie'),
                 ),
                 TextFormField(
                   controller: br,
                   decoration: const InputDecoration(labelText: 'Raza'),
+                  validator: (v) => AdminValidators.words(v, 'La raza'),
                 ),
                 TextFormField(
                   controller: se,
                   decoration: const InputDecoration(labelText: 'Sexo'),
+                  validator: (v) => AdminValidators.words(v, 'El sexo'),
+                ),
+                const SizedBox(height: 10),
+                _VaccineDateField(
+                  label: 'Fecha de nacimiento',
+                  value: birthDate,
+                  onChanged: (value) => set(() => birthDate = value),
+                  allowClear: true,
+                ),
+                const SizedBox(height: 8),
+                InputDecorator(
+                  decoration: const InputDecoration(labelText: 'Edad'),
+                  child: Text(
+                    birthDate == null
+                        ? 'Sin fecha de nacimiento'
+                        : '${calculateAge(birthDate!, DateTime.now())} años',
+                  ),
                 ),
                 TextFormField(
                   controller: w,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Peso (kg)'),
+                  validator: (value) =>
+                      AdminValidators.positiveDecimal(value, 'El peso'),
                 ),
                 if (saveError != null) ...[
                   const SizedBox(height: 12),
-                  Text(saveError!, style: TextStyle(color: Theme.of(d).colorScheme.error)),
+                  Text(
+                    saveError!,
+                    style: TextStyle(color: Theme.of(d).colorScheme.error),
+                  ),
                 ],
               ],
             ),
@@ -2198,33 +2252,56 @@ Future<void> _petDialog(
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            onPressed: saving ? null : () async {
-              if (f.currentState!.validate()) {
-                final selected = owners.where((o) => o.id == owner).firstOrNull;
-                final clientId = x?.clientId ??
-                    (selected?.isClientAccount == true ? selected!.id : null);
-                set(() { saving = true; saveError = null; });
-                try {
-                  await a.save(
-                    AdminPet(
-                      id: x?.id,
-                      ownerId: clientId == null ? owner : '',
-                      clientId: clientId,
-                      name: n.text,
-                      species: sp.text,
-                      breed: br.text,
-                      sex: se.text,
-                      weight: double.tryParse(w.text),
-                    ),
-                  );
-                  if (d.mounted) Navigator.pop(d);
-                } catch (error) {
-                  if (d.mounted) set(() => saveError = 'No se pudo guardar: $error');
-                } finally {
-                  if (d.mounted) set(() => saving = false);
-                }
-              }
-            },
+            onPressed: saving
+                ? null
+                : () async {
+                    if (f.currentState!.validate()) {
+                      final selected = owners
+                          .where((o) => o.id == owner)
+                          .firstOrNull;
+                      final clientId =
+                          x?.clientId ??
+                          (selected?.isClientAccount == true
+                              ? selected!.id
+                              : null);
+                      set(() {
+                        saving = true;
+                        saveError = null;
+                      });
+                      try {
+                        await a.save(
+                          AdminPet(
+                            id: x?.id,
+                            ownerId: clientId == null ? owner : '',
+                            clientId: clientId,
+                            name: n.text,
+                            species: sp.text,
+                            breed: br.text,
+                            sex: se.text,
+                            birthDate: birthDate,
+                            weight: double.tryParse(w.text),
+                          ),
+                        );
+                        if (d.mounted) Navigator.pop(d);
+                        if (c.mounted) {
+                          ScaffoldMessenger.of(c).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                x == null
+                                    ? 'Mascota registrada.'
+                                    : 'Cambios de la mascota guardados.',
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (error) {
+                        if (d.mounted)
+                          set(() => saveError = 'No se pudo guardar: $error');
+                      } finally {
+                        if (d.mounted) set(() => saving = false);
+                      }
+                    }
+                  },
             child: Text(saving ? 'Guardando...' : 'Guardar'),
           ),
         ],
@@ -2252,7 +2329,8 @@ Future<void> _recordDialog(
       de = TextEditingController(text: x?.detail);
   DateTime? appliedDate = x?.appliedDate;
   DateTime? nextDoseDate = x?.date;
-  DateTime appointmentAt = x?.date ?? DateTime.now().add(const Duration(days: 1));
+  DateTime appointmentAt =
+      x?.date ?? DateTime.now().add(const Duration(days: 1));
   bool saving = false;
   String? saveError;
   String pet = x?.petId ?? pets.first.id!,
@@ -2264,7 +2342,9 @@ Future<void> _recordDialog(
         icon: Icon(
           type == 'vacunas'
               ? Icons.vaccines_outlined
-              : type == 'citas' ? Icons.event_available_outlined : Icons.medical_services_outlined,
+              : type == 'citas'
+              ? Icons.event_available_outlined
+              : Icons.medical_services_outlined,
           color: AdminTheme.emerald,
         ),
         title: Text(
@@ -2279,144 +2359,194 @@ Future<void> _recordDialog(
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
-          child: Form(
-            key: f,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (type == 'vacunas') ...[
-                  const Text('Datos de vacunación', style: TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  const Text('Selecciona la mascota y registra la aplicación y su siguiente dosis.'),
-                  const SizedBox(height: 16),
-                ],
-                if (type == 'citas') ...[
-                  const Text('Datos de la cita', style: TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  const Text('Elige una mascota vinculada a un cliente para verla también en la app móvil.'),
-                  const SizedBox(height: 16),
-                ],
-                if (type == 'tratamientos') ...[
-                  const Text('Tratamiento para la mascota',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  const Text('Aparecerá en Cuidados → Tratamientos. Para registrar una vacuna, usa la pestaña Vacunas.'),
-                  const SizedBox(height: 16),
-                ],
-                DropdownButtonFormField(
-                  initialValue: pet,
-                  items: pets
-                      .map(
-                        (p) =>
-                            DropdownMenuItem(
-                              value: p.id!,
-                              child: Text(
-                                p.clientId == null
-                                    ? '${p.name} · ${p.ownerName.isEmpty ? 'sin cuenta móvil' : p.ownerName}'
-                                    : '${p.name} · cliente ${p.clientId!.substring(0, 8)}',
-                                overflow: TextOverflow.ellipsis,
-                              ),
+            child: Form(
+              key: f,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (type == 'vacunas') ...[
+                    const Text(
+                      'Datos de vacunación',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Selecciona la mascota y registra la aplicación y su siguiente dosis.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (type == 'citas') ...[
+                    const Text(
+                      'Datos de la cita',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Elige una mascota vinculada a un cliente para verla también en la app móvil.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (type == 'tratamientos') ...[
+                    const Text(
+                      'Tratamiento para la mascota',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Aparecerá en Cuidados → Tratamientos. Para registrar una vacuna, usa la pestaña Vacunas.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (type == 'consultas') ...[
+                    const Text(
+                      'La consulta autorizada aparecerá en el historial de la app móvil de esa mascota.',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  DropdownButtonFormField(
+                    initialValue: pet,
+                    items: pets
+                        .map(
+                          (p) => DropdownMenuItem(
+                            value: p.id!,
+                            child: Text(
+                              p.clientId == null
+                                  ? '${p.name} · ${p.ownerName.isEmpty ? 'sin cuenta móvil' : p.ownerName}'
+                                  : '${p.name} · cliente ${p.clientId!.substring(0, 8)}',
+                              overflow: TextOverflow.ellipsis,
                             ),
-                      )
-                      .toList(),
-                  onChanged: (v) => set(() => pet = v!),
-                  decoration: const InputDecoration(labelText: 'Mascota'),
-                ),
-                TextFormField(
-                  controller: t,
-                  decoration: InputDecoration(
-                    labelText: type == 'citas' || type == 'consultas'
-                        ? 'Motivo'
-                        : type == 'vacunas' ? 'Nombre de la vacuna' : 'Nombre',
-                    prefixIcon: type == 'vacunas' ? const Icon(Icons.vaccines_outlined) : null,
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) => set(() => pet = v!),
+                    decoration: const InputDecoration(labelText: 'Mascota'),
                   ),
-                  validator: (v) => AdminValidators.required(v),
-                ),
-                if (type == 'vacunas') ...[
-                  const SizedBox(height: 12),
-                  _VaccineDateField(
-                    label: 'Fecha de aplicación',
-                    value: appliedDate,
-                    onChanged: (value) => set(() => appliedDate = value),
+                  TextFormField(
+                    controller: t,
+                    decoration: InputDecoration(
+                      labelText: type == 'citas' || type == 'consultas'
+                          ? 'Motivo'
+                          : type == 'vacunas'
+                          ? 'Nombre de la vacuna'
+                          : 'Nombre',
+                      prefixIcon: type == 'vacunas'
+                          ? const Icon(Icons.vaccines_outlined)
+                          : null,
+                    ),
+                    validator: (v) => AdminValidators.required(v),
                   ),
-                  const SizedBox(height: 10),
-                  _VaccineDateField(
-                    label: 'Próxima dosis',
-                    value: nextDoseDate,
-                    onChanged: (value) => set(() => nextDoseDate = value),
-                    allowClear: true,
+                  if (type == 'vacunas') ...[
+                    const SizedBox(height: 12),
+                    _VaccineDateField(
+                      label: 'Fecha de aplicación',
+                      value: appliedDate,
+                      onChanged: (value) => set(() => appliedDate = value),
+                    ),
+                    const SizedBox(height: 10),
+                    _VaccineDateField(
+                      label: 'Próxima dosis',
+                      value: nextDoseDate,
+                      onChanged: (value) => set(() => nextDoseDate = value),
+                      allowClear: true,
+                    ),
+                  ],
+                  if (type == 'citas') ...[
+                    const SizedBox(height: 12),
+                    _VaccineDateField(
+                      label: 'Fecha de la cita',
+                      value: appointmentAt,
+                      onChanged: (value) {
+                        if (value != null) {
+                          set(
+                            () => appointmentAt = DateTime(
+                              value.year,
+                              value.month,
+                              value.day,
+                              appointmentAt.hour,
+                              appointmentAt.minute,
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final selected = await showTimePicker(
+                          context: d,
+                          initialTime: TimeOfDay.fromDateTime(appointmentAt),
+                        );
+                        if (selected != null) {
+                          set(
+                            () => appointmentAt = DateTime(
+                              appointmentAt.year,
+                              appointmentAt.month,
+                              appointmentAt.day,
+                              selected.hour,
+                              selected.minute,
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.schedule_outlined),
+                      label: Text(
+                        'Hora: ${appointmentAt.hour.toString().padLeft(2, '0')}:${appointmentAt.minute.toString().padLeft(2, '0')}',
+                      ),
+                    ),
+                  ],
+                  TextFormField(
+                    controller: de,
+                    maxLines: type == 'vacunas' ? 4 : 3,
+                    decoration: InputDecoration(
+                      labelText: type == 'vacunas'
+                          ? 'Indicaciones y observaciones'
+                          : 'Indicaciones / observaciones',
+                      alignLabelWithHint: true,
+                      prefixIcon: const Icon(Icons.notes_outlined),
+                    ),
                   ),
+                  if (type != 'consultas')
+                    DropdownButtonFormField(
+                      initialValue: status,
+                      items:
+                          (type == 'citas'
+                                  ? [
+                                      'Pendiente',
+                                      'Confirmada',
+                                      'Atendida',
+                                      'Cancelada',
+                                    ]
+                                  : type == 'vacunas'
+                                  ? [
+                                      'Pendiente',
+                                      'Aplicada',
+                                      'Completa',
+                                      'Vencida',
+                                    ]
+                                  : ['Activo', 'Finalizado'])
+                              .map(
+                                (s) =>
+                                    DropdownMenuItem(value: s, child: Text(s)),
+                              )
+                              .toList(),
+                      onChanged: (v) => set(() => status = v!),
+                      decoration: InputDecoration(
+                        labelText: type == 'vacunas'
+                            ? 'Estado de la vacuna'
+                            : 'Estado',
+                      ),
+                    ),
+                  if (saveError != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      saveError!,
+                      style: TextStyle(color: Theme.of(d).colorScheme.error),
+                    ),
+                  ],
                 ],
-                if (type == 'citas') ...[
-                  const SizedBox(height: 12),
-                  _VaccineDateField(
-                    label: 'Fecha de la cita',
-                    value: appointmentAt,
-                    onChanged: (value) {
-                      if (value != null) {
-                        set(() => appointmentAt = DateTime(
-                          value.year, value.month, value.day,
-                          appointmentAt.hour, appointmentAt.minute,
-                        ));
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final selected = await showTimePicker(
-                        context: d,
-                        initialTime: TimeOfDay.fromDateTime(appointmentAt),
-                      );
-                      if (selected != null) {
-                        set(() => appointmentAt = DateTime(
-                          appointmentAt.year, appointmentAt.month,
-                          appointmentAt.day, selected.hour, selected.minute,
-                        ));
-                      }
-                    },
-                    icon: const Icon(Icons.schedule_outlined),
-                    label: Text('Hora: ${appointmentAt.hour.toString().padLeft(2, '0')}:${appointmentAt.minute.toString().padLeft(2, '0')}'),
-                  ),
-                ],
-                TextFormField(
-                  controller: de,
-                  maxLines: type == 'vacunas' ? 4 : 3,
-                  decoration: InputDecoration(
-                    labelText: type == 'vacunas' ? 'Indicaciones y observaciones' : 'Indicaciones / observaciones',
-                    alignLabelWithHint: true,
-                    prefixIcon: const Icon(Icons.notes_outlined),
-                  ),
-                ),
-                DropdownButtonFormField(
-                  initialValue: status,
-                  items:
-                    (type == 'citas'
-                              ? [
-                                  'Pendiente',
-                                  'Confirmada',
-                                  'Atendida',
-                                  'Cancelada',
-                                ]
-                              : type == 'vacunas'
-                              ? ['Pendiente', 'Aplicada', 'Completa', 'Vencida']
-                              : ['Activo', 'Finalizado'])
-                          .map(
-                            (s) => DropdownMenuItem(value: s, child: Text(s)),
-                          )
-                          .toList(),
-                  onChanged: (v) => set(() => status = v!),
-                  decoration: InputDecoration(labelText: type == 'vacunas'
-                      ? 'Estado de la vacuna' : 'Estado'),
-                ),
-                if (saveError != null) ...[
-                  const SizedBox(height: 12),
-                  Text(saveError!, style: TextStyle(color: Theme.of(d).colorScheme.error)),
-                ],
-              ],
+              ),
             ),
-          ),
           ),
         ),
         actions: [
@@ -2425,52 +2555,67 @@ Future<void> _recordDialog(
             child: const Text('Cancelar'),
           ),
           FilledButton(
-          onPressed: saving ? null : () async {
-              if (f.currentState!.validate()) {
-                final p = pets.firstWhere((e) => e.id == pet);
-                if (type == 'citas' && appointmentAt.isBefore(DateTime.now()) &&
-                    (x?.date == null || !appointmentAt.isAtSameMomentAs(x!.date!))) {
-                  set(() => saveError = 'Selecciona una fecha y hora futuras.');
-                  return;
-                }
-                set(() { saving = true; saveError = null; });
-                try {
-                  await a.save(
-                    AdminRecord(
-                      id: x?.id,
-                      petId: pet,
-                      ownerId: p.ownerId,
-                      clientId: p.clientId,
-                      title: t.text.trim(),
-                      detail: de.text.trim(),
-                      status: status,
-                      date: type == 'vacunas'
-                          ? nextDoseDate
-                          : type == 'citas' ? appointmentAt : DateTime.now(),
-                      appliedDate: type == 'vacunas' ? appliedDate : null,
-                    ),
-                  );
-                  if (d.mounted) Navigator.pop(d);
-                  if (c.mounted) {
-                    ScaffoldMessenger.of(c).showSnackBar(
-                      SnackBar(content: Text(
-                        p.clientId == null && (type == 'vacunas' || type == 'citas')
-                            ? 'Registro guardado. Esta mascota no está vinculada a una cuenta móvil.'
-                            : type == 'vacunas'
-                                ? 'Vacuna guardada para ${p.name}.'
-                                : 'Registro guardado.',
-                      )),
-                    );
-                  }
-                } catch (error) {
-                  if (d.mounted) {
-                    set(() => saveError = 'No se pudo guardar: $error');
-                  }
-                } finally {
-                  if (d.mounted) set(() => saving = false);
-                }
-              }
-            },
+            onPressed: saving
+                ? null
+                : () async {
+                    if (f.currentState!.validate()) {
+                      final p = pets.firstWhere((e) => e.id == pet);
+                      if (type == 'citas' &&
+                          appointmentAt.isBefore(DateTime.now()) &&
+                          (x?.date == null ||
+                              !appointmentAt.isAtSameMomentAs(x!.date!))) {
+                        set(
+                          () => saveError =
+                              'Selecciona una fecha y hora futuras.',
+                        );
+                        return;
+                      }
+                      set(() {
+                        saving = true;
+                        saveError = null;
+                      });
+                      try {
+                        await a.save(
+                          AdminRecord(
+                            id: x?.id,
+                            petId: pet,
+                            ownerId: p.ownerId,
+                            clientId: p.clientId,
+                            title: t.text.trim(),
+                            detail: de.text.trim(),
+                            status: status,
+                            date: type == 'vacunas'
+                                ? nextDoseDate
+                                : type == 'citas'
+                                ? appointmentAt
+                                : DateTime.now(),
+                            appliedDate: type == 'vacunas' ? appliedDate : null,
+                          ),
+                        );
+                        if (d.mounted) Navigator.pop(d);
+                        if (c.mounted) {
+                          ScaffoldMessenger.of(c).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                p.clientId == null &&
+                                        (type == 'vacunas' || type == 'citas')
+                                    ? 'Registro guardado. Esta mascota no está vinculada a una cuenta móvil.'
+                                    : type == 'vacunas'
+                                    ? 'Vacuna guardada para ${p.name}.'
+                                    : 'Registro guardado.',
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (error) {
+                        if (d.mounted) {
+                          set(() => saveError = 'No se pudo guardar: $error');
+                        }
+                      } finally {
+                        if (d.mounted) set(() => saving = false);
+                      }
+                    }
+                  },
             child: Text(saving ? 'Guardando...' : 'Guardar'),
           ),
         ],

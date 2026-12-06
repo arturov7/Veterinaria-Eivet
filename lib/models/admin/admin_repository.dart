@@ -103,9 +103,17 @@ class SupabaseAdminRepository implements AdminRepository {
     String? select,
   ]) async {
     final ordered = table == 'vacunas'
-        ? await _db.from(table).select(select ?? '*').order('proxima_dosis', ascending: true)
-        : await _db.from(table).select(select ?? '*').order('created_at', ascending: false);
-    return (ordered as List).map((e) => f(Map<String, dynamic>.from(e))).toList();
+        ? await _db
+              .from(table)
+              .select(select ?? '*')
+              .order('proxima_dosis', ascending: true)
+        : await _db
+              .from(table)
+              .select(select ?? '*')
+              .order('created_at', ascending: false);
+    return (ordered as List)
+        .map((e) => f(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   Future<void> _save(String t, String? id, Map<String, dynamic> m) =>
@@ -129,6 +137,7 @@ class SupabaseAdminRepository implements AdminRepository {
       ...manual,
     ];
   }
+
   @override
   Future<void> createClientAccount(Owner v, String password) async {
     final token = _db.auth.currentSession?.accessToken;
@@ -162,8 +171,20 @@ class SupabaseAdminRepository implements AdminRepository {
       );
     }
   }
+
   @override
-  Future<void> saveOwner(Owner v) => _save('propietarios', v.id, v.toMap());
+  Future<void> saveOwner(Owner v) async {
+    if (v.id == null) {
+      await _db.from('propietarios').insert(v.toMap()).select('id').single();
+    } else {
+      await _db
+          .from('propietarios')
+          .update(v.toMap())
+          .eq('id', v.id!)
+          .select('id')
+          .single();
+    }
+  }
   @override
   Future<void> deleteOwner(String id) =>
       _db.from('propietarios').delete().eq('id', id);
@@ -177,6 +198,7 @@ class SupabaseAdminRepository implements AdminRepository {
         .map((row) => AdminPet.fromMap(Map<String, dynamic>.from(row)))
         .toList(growable: false);
   }
+
   @override
   Future<void> savePet(AdminPet v) async {
     final linkedToClient = v.clientId != null && v.clientId!.isNotEmpty;
@@ -187,15 +209,24 @@ class SupabaseAdminRepository implements AdminRepository {
     if (v.id == null) {
       await _db.from('mascotas').insert(v.toMap()).select('id').single();
     } else {
-      await _db.from('mascotas').update(v.toMap()).eq('id', v.id!).select('id').single();
+      await _db
+          .from('mascotas')
+          .update(v.toMap())
+          .eq('id', v.id!)
+          .select('id')
+          .single();
     }
   }
+
   @override
   Future<void> deletePet(String id) =>
       _db.from('mascotas').delete().eq('id', id);
+  String _tableForRecordType(String type) =>
+      type == 'consultas' ? 'historiales_clinicos' : type;
+
   @override
   Future<List<AdminRecord>> records(String t) => _list(
-    t,
+    _tableForRecordType(t),
     (m) => AdminRecord.fromMap(m, type: t),
     // Solo citas posee una relación directa con propietarios. Pedirla para
     // vacunas/consultas/tratamientos provoca un error de relación en PostgREST.
@@ -206,13 +237,25 @@ class SupabaseAdminRepository implements AdminRepository {
   @override
   Future<void> saveRecord(String t, AdminRecord v) async {
     final values = v.toMap(t);
+    final table = _tableForRecordType(t);
     if (v.id == null) {
-      await _db.from(t).insert(values).select('id').single();
+      await _db.from(table).insert(values).select('id').single();
     } else {
-      await _db.from(t).update(values).eq('id', v.id!).select('id').single();
+      await _db
+          .from(table)
+          .update(values)
+          .eq('id', v.id!)
+          .select('id')
+          .single();
     }
   }
+
   @override
-  Future<void> deleteRecord(String t, String id) =>
-      _db.from(t).delete().eq('id', id);
+  Future<void> deleteRecord(String t, String id) async {
+    if (t == 'consultas') {
+      // Elimina también la fila legada; su trigger borra el historial copiado.
+      await _db.from('consultas').delete().eq('id', id);
+    }
+    await _db.from(_tableForRecordType(t)).delete().eq('id', id);
+  }
 }
