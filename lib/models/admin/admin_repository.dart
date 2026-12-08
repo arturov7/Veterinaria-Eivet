@@ -229,7 +229,7 @@ class SupabaseAdminRepository implements AdminRepository {
     // Solo citas posee una relación directa con propietarios. Pedirla para
     // vacunas/consultas/tratamientos provoca un error de relación en PostgREST.
     t == 'citas'
-        ? '*, mascotas(nombre), propietarios(nombre_completo)'
+        ? '*, mascotas(nombre), propietarios(nombre_completo), clientes(nombre)'
         : '*, mascotas(nombre)',
   );
   @override

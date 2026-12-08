@@ -133,6 +133,13 @@ class AdminRecord {
   factory AdminRecord.fromMap(Map<String, dynamic> m, {required String type}) {
     final p = m['mascotas'];
     final o = m['propietarios'];
+    final c = m['clientes'];
+    final manualOwnerName = o is Map
+        ? (o['nombre_completo'] ?? '').toString().trim()
+        : '';
+    final mobileOwnerName = c is Map
+        ? (c['nombre'] ?? '').toString().trim()
+        : '';
     final title = type == 'citas'
         ? m['motivo']
         : type == 'consultas'
@@ -165,7 +172,7 @@ class AdminRecord {
           : null,
       status: m['estado']?.toString() ?? '',
       petName: p is Map ? p['nombre']?.toString() ?? '' : '',
-      ownerName: o is Map ? o['nombre_completo']?.toString() ?? '' : '',
+      ownerName: manualOwnerName.isNotEmpty ? manualOwnerName : mobileOwnerName,
     );
   }
   Map<String, dynamic> toMap(String type) {

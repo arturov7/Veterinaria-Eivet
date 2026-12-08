@@ -1620,7 +1620,7 @@ class _AppointmentCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '${item.ownerName.isEmpty ? 'Propietario sin indicar' : item.ownerName}  •  ${date == null ? 'Fecha por asignar' : '${date.day}/${date.month}/${date.year}'}',
+                              'Solicitante: ${item.ownerName.isEmpty ? 'No identificado' : item.ownerName}  •  ${date == null ? 'Fecha por asignar' : '${date.day}/${date.month}/${date.year}'}',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AdminTheme.muted,
