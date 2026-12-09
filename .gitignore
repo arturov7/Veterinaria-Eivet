@@ -15,3 +15,14 @@ android/key.properties
 .idea/
 .vscode/
 *.iml
+
+# Archivos locales de trabajo y documentación histórica.
+/tmp/
+/supabase/.temp/
+/.local-backup/
+*.log
+/*.docx
+/scripts/actualizar_capitulo2.py
+/scripts/adaptar_monografia_plantilla.py
+/scripts/completar_monografia_e4.py
+/scripts/corregir_perfil_e3.py

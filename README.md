@@ -57,11 +57,11 @@ Para generar un APK solo para dispositivos ARM64:
 flutter build apk --release --target-platform android-arm64 --dart-define-from-file=.env
 ```
 
-El APK local existente no acredita una compilación de la revisión final ni una instalación en un dispositivo. Registra la revisión Git, la versión, la huella del archivo y la evidencia de instalación antes de distribuirlo.
+La aplicación Android se distribuye como `AppEivet.apk` en la [release v1.0.0](https://github.com/arturov7/Veterinaria-Eivet/releases/tag/v1.0.0), con versión interna `1.0.0+2` y firma de distribución. En futuras publicaciones registra la revisión Git, la versión y la huella del APK utilizado.
 
 La carpeta `stitch_*` contiene diseños de interfaz de referencia y se conserva como parte del proyecto.
 
-La medición de la ruta pública de salud y su alcance están en [docs/RENDIMIENTO_PRODUCCION.md](docs/RENDIMIENTO_PRODUCCION.md). La versión de trabajo de la monografía E4 está en [Vedia_Salazar_Monografia_E4_adaptada.docx](Vedia_Salazar_Monografia_E4_adaptada.docx).
+La medición de la ruta pública de salud y su alcance están en [docs/RENDIMIENTO_PRODUCCION.md](docs/RENDIMIENTO_PRODUCCION.md). La monografía final se mantiene en un proyecto LaTeX separado; los borradores Word, temporales, logs y la caché local de Supabase quedan fuera del repositorio de la aplicación.
 
 ## Pruebas locales
 
