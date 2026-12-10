@@ -1,4 +1,7 @@
 class AdminValidators {
+  static double? parseDecimal(String value) =>
+      double.tryParse(value.trim().replaceAll(',', '.'));
+
   static String? required(String? v, [String label = 'Este campo']) =>
       v == null || v.trim().isEmpty ? '$label es obligatorio.' : null;
   static String? email(String? v) =>
@@ -20,7 +23,7 @@ class AdminValidators {
 
   static String? positiveDecimal(String? v, [String label = 'El valor']) {
     if (v == null || v.trim().isEmpty) return null;
-    final value = double.tryParse(v.trim().replaceAll(',', '.'));
+    final value = parseDecimal(v);
     if (value == null) return '$label debe ser un número.';
     if (!value.isFinite || value <= 0) return '$label debe ser mayor que cero.';
     return null;

@@ -82,6 +82,7 @@ class DemoAdminRepository implements AdminRepository {
       relatedId: v.relatedId,
       title: v.title,
       detail: v.detail,
+      observations: v.observations,
       date: v.date,
       status: v.status,
     );

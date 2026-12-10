@@ -57,7 +57,7 @@ Para generar un APK solo para dispositivos ARM64:
 flutter build apk --release --target-platform android-arm64 --dart-define-from-file=.env
 ```
 
-La aplicación Android se distribuye como `AppEivet.apk` en la [release v1.0.0](https://github.com/arturov7/Veterinaria-Eivet/releases/tag/v1.0.0), con versión interna `1.0.0+2` y firma de distribución. En futuras publicaciones registra la revisión Git, la versión y la huella del APK utilizado.
+La aplicación Android se distribuye como `AppEivet.apk` en la [release v1.0.0](https://github.com/arturov7/Veterinaria-Eivet/releases/tag/v1.0.0). El archivo publicado anteriormente corresponde a `1.0.0+2`; el código actual genera `1.0.0+3`, con firma de distribución y las correcciones de edición. Esta nueva compilación debe reemplazar el APK anterior al actualizar la release. En cada publicación registra la revisión Git, la versión y la huella del APK utilizado.
 
 La carpeta `stitch_*` contiene diseños de interfaz de referencia y se conserva como parte del proyecto.
 

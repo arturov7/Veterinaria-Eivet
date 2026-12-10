@@ -111,6 +111,7 @@ class AdminRecord {
     this.relatedId = '',
     required this.title,
     this.detail = '',
+    this.observations = '',
     this.date,
     this.status = '',
     this.petName = '',
@@ -128,6 +129,7 @@ class AdminRecord {
       petName,
       ownerName;
   final DateTime? date;
+  final String observations;
   final DateTime? appliedDate;
   final String? clientId;
   factory AdminRecord.fromMap(Map<String, dynamic> m, {required String type}) {
@@ -156,6 +158,7 @@ class AdminRecord {
       detail:
           (m['diagnostico'] ?? m['indicaciones'] ?? m['observaciones'] ?? '')
               .toString(),
+      observations: m['observaciones']?.toString() ?? '',
       date: DateTime.tryParse(
         (m[type == 'citas'
                     ? 'fecha_hora'
@@ -191,7 +194,7 @@ class AdminRecord {
         'fecha': date?.toIso8601String().split('T').first,
         'motivo': title,
         'diagnostico': detail,
-        'observaciones': '',
+        'observaciones': observations,
       });
     } else if (type == 'tratamientos') {
       map.addAll({

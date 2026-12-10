@@ -189,7 +189,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   @override
   Widget build(BuildContext context) {
     final services = _services;
-    if (_serviceTitle == null && services.isNotEmpty) {
+    if (_serviceTitle == null && services.isNotEmpty && widget.initial == null) {
       _serviceTitle = services.first.title;
     }
 

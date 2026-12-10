@@ -1063,7 +1063,25 @@ class _ConsultationDetail extends StatelessWidget {
           const Divider(height: 26),
           const _ClinicalSectionTitle(
             icon: Icons.help_outline,
-            title: 'Motivo de Consulta y Anamnesis',
+            title: 'Motivo de consulta',
+          ),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xffeff4ff),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              record.title.isEmpty ? 'Motivo no indicado.' : record.title,
+              style: const TextStyle(fontSize: 13, height: 1.55),
+            ),
+          ),
+          const SizedBox(height: 17),
+          const _ClinicalSectionTitle(
+            icon: Icons.medical_information_outlined,
+            title: 'Diagnóstico',
           ),
           Container(
             width: double.infinity,
@@ -1075,48 +1093,8 @@ class _ConsultationDetail extends StatelessWidget {
             ),
             child: Text(
               record.detail.isEmpty
-                  ? 'No se añadieron notas clínicas para esta consulta.'
+                  ? 'Diagnóstico no indicado.'
                   : record.detail,
-              style: const TextStyle(fontSize: 13, height: 1.55),
-            ),
-          ),
-          const SizedBox(height: 18),
-          const _ClinicalSectionTitle(
-            icon: Icons.monitor_heart_outlined,
-            title: 'Constantes Vitales y Triaje',
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'No hay constantes vitales asociadas a este registro.',
-            style: TextStyle(fontSize: 11, color: AdminTheme.muted),
-          ),
-          const SizedBox(height: 17),
-          const _ClinicalSectionTitle(
-            icon: Icons.health_and_safety_outlined,
-            title: 'Exploración Física y Hallazgos',
-          ),
-          const SizedBox(height: 8),
-          Text(
-            record.detail.isEmpty
-                ? 'Sin hallazgos registrados.'
-                : record.detail,
-            style: const TextStyle(fontSize: 12, height: 1.5),
-          ),
-          const SizedBox(height: 17),
-          const _ClinicalSectionTitle(
-            icon: Icons.medical_information_outlined,
-            title: 'Diagnóstico Clínico Específico',
-          ),
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xffeff4ff),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              record.title.isEmpty ? 'Diagnóstico no indicado.' : record.title,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -2188,7 +2166,9 @@ Future<void> _petDialog(
                             breed: br.text,
                             sex: se.text,
                             birthDate: birthDate,
-                            weight: double.tryParse(w.text),
+                            weight: AdminValidators.parseDecimal(w.text),
+                            color: x?.color ?? '',
+                            notes: x?.notes ?? '',
                           ),
                         );
                         if (d.mounted) Navigator.pop(d);
@@ -2492,12 +2472,16 @@ Future<void> _recordDialog(
                             clientId: p.clientId,
                             title: t.text.trim(),
                             detail: de.text.trim(),
+                            observations: x?.observations ?? '',
+                            relatedId: x?.relatedId ?? '',
                             status: status,
                             date: type == 'vacunas'
                                 ? nextDoseDate
                                 : type == 'citas'
                                 ? appointmentAt
-                                : DateTime.now(),
+                                : x == null
+                                ? DateTime.now()
+                                : x.date,
                             appliedDate: type == 'vacunas' ? appliedDate : null,
                           ),
                         );
