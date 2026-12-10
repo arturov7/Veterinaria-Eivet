@@ -2242,13 +2242,16 @@ Future<void> _recordDialog(
       x?.date ?? DateTime.now().add(const Duration(days: 1));
   bool saving = false;
   String? saveError;
+  const vaccineStatuses = ['Pendiente', 'Aplicada', 'Completa', 'Vencida'];
   String pet = x?.petId ?? pets.first.id!,
-      status = x?.status ??
-          (type == 'citas'
-              ? 'Pendiente'
-              : type == 'consultas'
-              ? ''
-              : 'Activo');
+      status = type == 'vacunas'
+          ? (vaccineStatuses.contains(x?.status) ? x!.status : 'Pendiente')
+          : x?.status ??
+                (type == 'citas'
+                    ? 'Pendiente'
+                    : type == 'consultas'
+                    ? ''
+                    : 'Activo');
   await showDialog(
     context: c,
     builder: (d) => StatefulBuilder(
@@ -2314,6 +2317,7 @@ Future<void> _recordDialog(
                   ],
                   DropdownButtonFormField(
                     initialValue: pet,
+                    isExpanded: true,
                     items: pets
                         .map(
                           (p) => DropdownMenuItem(
@@ -2428,12 +2432,7 @@ Future<void> _recordDialog(
                                       'Cancelada',
                                     ]
                                   : type == 'vacunas'
-                                  ? [
-                                      'Pendiente',
-                                      'Aplicada',
-                                      'Completa',
-                                      'Vencida',
-                                    ]
+                                  ? vaccineStatuses
                                   : ['Activo', 'Finalizado'])
                               .map(
                                 (s) =>
